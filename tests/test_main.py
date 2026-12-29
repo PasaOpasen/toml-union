@@ -7,6 +7,23 @@ CUR_DIR = os.path.dirname(__file__)
 PROJECT_DIR = os.path.dirname(CUR_DIR)
 
 
+def test_poetry_packages(tmp_path):
+    first = tmp_path / 'first.toml'
+    second = tmp_path / 'second.toml'
+    result = tmp_path / 'merged.toml'
+    first.write_text('[tool.poetry]\npackages = [{include = "app", from = "src"}]\n')
+    second.write_text(
+        '[tool.poetry]\npackages = [{include = "app", from = "src"}, {include = "extras/**/*.py"}]\n'
+    )
+
+    toml_union_process(files=[first, second], outfile=result)
+
+    assert read_toml(result)['tool']['poetry']['packages'] == [
+        {'include': 'app', 'from': 'src'},
+        {'include': 'extras/**/*.py'},
+    ]
+
+
 def test_1():
 
     result = os.path.join(PROJECT_DIR, 'tmp', 'test1.toml')

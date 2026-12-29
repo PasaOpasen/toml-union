@@ -234,6 +234,9 @@ def disable_lists_dict(dct: TOML_DICT) -> TOML_DICT:
                     """new dict with processed dicts of list items with updated names"""
                     d.pop(k)
                     d.update(new_dicts)
+                elif k == 'packages' and all('include' in item for item in v):
+                    # Keep Poetry package entries intact, including optional fields like "from".
+                    continue
                 else:
                     assert all('version' in item for item in v), v
 
